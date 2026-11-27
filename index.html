@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Familie Schenkel – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:wght@600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f3f5f9;
@@ -13,7 +14,7 @@
       --accent: #3b82f6;
       --accent-glow: rgba(59, 130, 246, 0.35);
       --border: rgba(0, 0, 0, 0.08);
-      --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-family: 'Inter', sans-serif;
     }
 
     [data-theme="dark"] {
@@ -26,9 +27,9 @@
       --border: rgba(255, 255, 255, 0.1);
     }
 
-    [data-font="sans"] { --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    [data-font="serif"] { --font-family: Georgia, 'Times New Roman', Times, serif; }
-    [data-font="mono"] { --font-family: 'Courier New', Courier, monospace; }
+    [data-font="sans"] { --font-family: 'Inter', sans-serif; }
+    [data-font="serif"] { --font-family: 'Playfair Display', serif; }
+    [data-font="mono"] { --font-family: 'JetBrains Mono', monospace; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -42,7 +43,6 @@
       padding: 2rem;
     }
 
-    /* Animierter Hintergrund */
     .bg-blob {
       position: fixed;
       width: 450px;
@@ -65,7 +65,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Header & Dashboard Layout */
     .container {
       max-width: 1100px;
       margin: 0 auto;
@@ -75,10 +74,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 2.5rem;
-      animation: slideUp 0.6s ease forwards;
       flex-wrap: wrap;
       gap: 1rem;
+      margin-bottom: 2.5rem;
+      animation: slideUp 0.6s ease forwards;
     }
 
     header h1 { font-size: 2rem; font-weight: 800; }
@@ -123,14 +122,26 @@
     .card:nth-child(3) { animation-delay: 0.3s; }
     .card:nth-child(4) { animation-delay: 0.4s; }
 
+    .card-wide {
+      grid-column: 1 / -1;
+    }
+
     .card:hover {
-      transform: translateY(-6px);
+      transform: translateY(-4px);
       box-shadow: 0 15px 35px var(--accent-glow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
     }
 
     .card h2 {
       font-size: 1.2rem;
-      margin-bottom: 1rem;
       display: flex;
       align-items: center;
       gap: 0.5rem;
@@ -150,6 +161,85 @@
       font-weight: 800;
       color: var(--accent);
       margin: 0.5rem 0;
+    }
+
+    /* Google Kalender Bereich */
+    .cal-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: opacity 0.2s;
+    }
+    .small-btn:hover { opacity: 0.9; }
+
+    .small-btn.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .cal-setup-box {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .cal-setup-box p {
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .cal-input-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .cal-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .cal-frame-wrap {
+      width: 100%;
+      height: 460px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .cal-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
     }
 
     /* Einmaliges Begrüßungsfenster (Modal) */
@@ -278,15 +368,6 @@
       </div>
 
       <div class="card">
-        <h2 id="t-card2">📅 Nächste Termine</h2>
-        <ul>
-          <li><span id="t-ev1">Familienessen</span> <strong>Sonntag, 18:00</strong></li>
-          <li><span id="t-ev2">Ausflug</span> <strong>Nächstes WE</strong></li>
-          <li><span id="t-ev3">Geburtstag</span> <strong>14. Mai</strong></li>
-        </ul>
-      </div>
-
-      <div class="card">
         <h2 id="t-card3">📌 Pinnwand</h2>
         <ul>
           <li id="t-note1">🛒 Einkaufsliste aktualisieren</li>
@@ -296,56 +377,106 @@
       </div>
 
       <div class="card">
-        <h2 id="t-card4">👨‍👩‍👧‍👦 Familie & Infos</h2>
+        <h2 id="t-card4">🔗 Schnelle Links</h2>
         <ul>
-          <li><span>Toni</span> <strong>Webmaster</strong></li>
-          <li><span id="t-loc">Wohnort</span> <strong>Meckesheim</strong></li>
+          <li><a href="https://www.wetter.com" target="_blank" style="color: var(--accent); text-decoration: none;">🌤️ Wetter in Meckesheim</a></li>
+          <li><a href="https://www.meckesheim.de" target="_blank" style="color: var(--accent); text-decoration: none;">🏛️ Gemeinde Meckesheim</a></li>
         </ul>
+      </div>
+
+      <!-- Google Kalender Karte -->
+      <div class="card card-wide">
+        <div class="card-header">
+          <h2 id="t-card2">📅 Familienkalender (Google Calendar)</h2>
+          <div class="cal-actions">
+            <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Familientermin" target="_blank" class="small-btn" id="t-add-event">➕ Neuer Termin</a>
+            <button class="small-btn secondary" id="toggleCalConfig">🔗 Kalender verknüpfen</button>
+          </div>
+        </div>
+
+        <!-- Einrichtungsbox für Google Kalender ID oder Embed-Link -->
+        <div class="cal-setup-box" id="calSetupBox">
+          <p id="t-cal-help">
+            <strong>So verknüpfst du euren Google Kalender:</strong><br>
+            1. Öffne <em>calendar.google.com</em> am PC → Klicke links bei eurem Kalender auf die <strong>3 Punkte → Einstellungen und Freigabe</strong>.<br>
+            2. Setze den Haken bei <strong>„Öffentlich freigeben“</strong> (damit er hier angezeigt werden darf).<br>
+            3. Scrolle runter zu <strong>„Kalender-ID“</strong> (sieht aus wie <code>abc123@group.calendar.google.com</code> oder deine Gmail-Adresse) und füge sie hier ein:
+          </p>
+          <div class="cal-input-row">
+            <input type="text" id="calIdInput" class="cal-input" placeholder="z.B. familie.schenkel@gmail.com oder ...@group.calendar.google.com">
+            <button class="small-btn" id="saveCalBtn">Verknüpfen</button>
+          </div>
+        </div>
+
+        <!-- Live Google Kalender Ansicht -->
+        <div class="cal-frame-wrap" id="calFrameWrap" style="display: none;">
+          <iframe id="googleCalIframe" src="" scrolling="no"></iframe>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    // HIER KANNST DU DEINE KALENDER-ID AUCH FEST IM CODE EINTRAGEN (für alle Geräte):
+    // Beispiel: const DEFAULT_CALENDAR_ID = "deine.adresse@gmail.com";
+    const DEFAULT_CALENDAR_ID = "";
+
     const translations = {
       de: {
         header: "Familie Schenkel",
         sub: "Unser persönliches Familien-Dashboard in Meckesheim",
         settings: "⚙️ Design ändern",
         card1: "🕒 Aktuelle Uhrzeit",
-        card2: "📅 Nächste Termine",
-        ev1: "Familienessen",
-        ev2: "Ausflug",
-        ev3: "Geburtstag",
+        card2: "📅 Familienkalender (Google Calendar)",
+        addEvent: "➕ Neuer Termin",
+        linkCal: "🔗 Kalender verknüpfen",
         card3: "📌 Pinnwand",
         note1: "🛒 Einkaufsliste aktualisieren",
         note2: "🌿 Blumen gießen nicht vergessen",
         note3: "📸 Urlaubsfotos hochladen",
-        card4: "👨‍👩‍👧‍👦 Familie & Infos",
-        loc: "Wohnort"
+        card4: "🔗 Schnelle Links"
       },
       en: {
         header: "Schenkel Family",
         sub: "Our personal family dashboard in Meckesheim",
         settings: "⚙️ Change Style",
         card1: "🕒 Current Time",
-        card2: "📅 Upcoming Events",
-        ev1: "Family Dinner",
-        ev2: "Weekend Trip",
-        ev3: "Birthday",
+        card2: "📅 Family Calendar (Google Calendar)",
+        addEvent: "➕ New Event",
+        linkCal: "🔗 Link Calendar",
         card3: "📌 Pinboard",
         note1: "🛒 Update grocery list",
         note2: "🌿 Water the plants",
         note3: "📸 Upload holiday photos",
-        card4: "👨‍👩‍👧‍👦 Family & Info",
-        loc: "Location"
+        card4: "🔗 Quick Links"
       }
     };
 
     let config = {
       lang: localStorage.getItem('fam_lang') || 'de',
       theme: localStorage.getItem('fam_theme') || 'light',
-      font: localStorage.getItem('fam_font') || 'sans'
+      font: localStorage.getItem('fam_font') || 'sans',
+      calId: localStorage.getItem('fam_cal_id') || DEFAULT_CALENDAR_ID
     };
+
+    function renderCalendar() {
+      const wrap = document.getElementById('calFrameWrap');
+      const setupBox = document.getElementById('calSetupBox');
+      const iframe = document.getElementById('googleCalIframe');
+      const input = document.getElementById('calIdInput');
+
+      if (config.calId && config.calId.trim() !== "") {
+        input.value = config.calId;
+        const encodedId = encodeURIComponent(config.calId.trim());
+        const hl = config.lang === 'de' ? 'de' : 'en';
+        iframe.src = `https://calendar.google.com/calendar/embed?src=${encodedId}&ctz=Europe%2FBerlin&hl=${hl}&showTitle=0&showPrint=0&showTabs=1&showCalendars=0`;
+        wrap.style.display = 'block';
+        setupBox.style.display = 'none';
+      } else {
+        wrap.style.display = 'none';
+        setupBox.style.display = 'block';
+      }
+    }
 
     function applyConfig() {
       document.documentElement.setAttribute('data-theme', config.theme);
@@ -358,15 +489,14 @@
       document.getElementById('openSettings').textContent = t.settings;
       document.getElementById('t-card1').textContent = t.card1;
       document.getElementById('t-card2').textContent = t.card2;
-      document.getElementById('t-ev1').textContent = t.ev1;
-      document.getElementById('t-ev2').textContent = t.ev2;
-      document.getElementById('t-ev3').textContent = t.ev3;
+      document.getElementById('t-add-event').textContent = t.addEvent;
+      document.getElementById('toggleCalConfig').textContent = t.linkCal;
       document.getElementById('t-card3').textContent = t.card3;
       document.getElementById('t-note1').textContent = t.note1;
       document.getElementById('t-note2').textContent = t.note2;
       document.getElementById('t-note3').textContent = t.note3;
       document.getElementById('t-card4').textContent = t.card4;
-      document.getElementById('t-loc').textContent = t.loc;
+      renderCalendar();
     }
 
     function setupChoiceGroup(groupId, key) {
@@ -404,6 +534,21 @@
 
     document.getElementById('openSettings').addEventListener('click', () => {
       modal.classList.add('active');
+    });
+
+    // Kalender-Verknüpfung speichern & ein-/ausblenden
+    document.getElementById('toggleCalConfig').addEventListener('click', () => {
+      const box = document.getElementById('calSetupBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.getElementById('saveCalBtn').addEventListener('click', () => {
+      const val = document.getElementById('calIdInput').value.trim();
+      if (val) {
+        config.calId = val;
+        localStorage.setItem('fam_cal_id', val);
+        renderCalendar();
+      }
     });
 
     function updateClock() {
