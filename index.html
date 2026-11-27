@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light" data-font="sans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Familie Schenkel – Dashboard</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --card: rgba(255, 255, 255, 0.85);
+      --text: #1a202c;
+      --muted: #64748b;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.35);
+      --border: rgba(0, 0, 0, 0.08);
+      --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: rgba(30, 41, 59, 0.75);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-glow: rgba(96, 165, 250, 0.3);
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    [data-font="sans"] { --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    [data-font="serif"] { --font-family: Georgia, 'Times New Roman', Times, serif; }
+    [data-font="mono"] { --font-family: 'Courier New', Courier, monospace; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-family);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.4s ease, color 0.4s ease;
+      overflow-x: hidden;
+      padding: 2rem;
+    }
+
+    /* Animierter Hintergrund */
+    .bg-blob {
+      position: fixed;
+      width: 450px;
+      height: 450px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      z-index: -1;
+      animation: float 10s infinite alternate ease-in-out;
+    }
+    .blob-1 { top: -100px; left: -100px; }
+    .blob-2 { bottom: -100px; right: -100px; animation-delay: -5s; }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 60px) scale(1.15); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header & Dashboard Layout */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2.5rem;
+      animation: slideUp 0.6s ease forwards;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 { font-size: 2rem; font-weight: 800; }
+    header p { color: var(--muted); margin-top: 0.25rem; }
+
+    .settings-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 1.1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .settings-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px var(--accent-glow);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.75rem;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      opacity: 0;
+      animation: slideUp 0.6s ease forwards;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 15px 35px var(--accent-glow);
+    }
+
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card ul { list-style: none; }
+    .card li {
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+    .card li:last-child { border-bottom: none; }
+
+    .clock {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 0.5rem 0;
+    }
+
+    /* Einmaliges Begrüßungsfenster (Modal) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2rem;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      animation: slideUp 0.4s ease;
+    }
+
+    .modal h2 { margin-bottom: 0.5rem; font-size: 1.5rem; }
+    .modal p { color: var(--muted); margin-bottom: 1.5rem; font-size: 0.95rem; }
+
+    .option-group { margin-bottom: 1.25rem; }
+    .option-group label { display: block; font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem; }
+
+    .btn-row { display: flex; gap: 0.5rem; }
+    .choice-btn {
+      flex: 1;
+      padding: 0.65rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .choice-btn.selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 0.9rem;
+      margin-top: 0.5rem;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .save-btn:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <!-- Einmaliges Begrüßungs-Fenster -->
+  <div class="modal-overlay" id="welcomeModal">
+    <div class="modal">
+      <h2 id="m-title">Willkommen! 👋</h2>
+      <p id="m-desc">Richte dir unser Familien-Dashboard einmalig nach deinem Geschmack ein:</p>
+
+      <div class="option-group">
+        <label id="m-lang-label">Sprache / Language</label>
+        <div class="btn-row" id="langChoices">
+          <button class="choice-btn selected" data-val="de">🇩🇪 Deutsch</button>
+          <button class="choice-btn" data-val="en">🇬🇧 English</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <label id="m-theme-label">Design</label>
+        <div class="btn-row" id="themeChoices">
+          <button class="choice-btn selected" data-val="light">☀️ Hell</button>
+          <button class="choice-btn" data-val="dark">🌙 Dunkel</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <label id="m-font-label">Schriftart</label>
+        <div class="btn-row" id="fontChoices">
+          <button class="choice-btn selected" data-val="sans">Modern</button>
+          <button class="choice-btn" data-val="serif">Klassisch</button>
+          <button class="choice-btn" data-val="mono">Tech</button>
+        </div>
+      </div>
+
+      <button class="save-btn" id="saveSetupBtn">Speichern & Starten</button>
+    </div>
+  </div>
+
+  <!-- Haupt-Dashboard -->
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="t-header">Familie Schenkel</h1>
+        <p id="t-sub">Unser persönliches Familien-Dashboard in Meckesheim</p>
+      </div>
+      <button class="settings-btn" id="openSettings">⚙️ Design ändern</button>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2 id="t-card1">🕒 Aktuelle Uhrzeit</h2>
+        <div class="clock" id="liveClock">12:00</div>
+        <p id="liveDate" style="color: var(--muted);"></p>
+      </div>
+
+      <div class="card">
+        <h2 id="t-card2">📅 Nächste Termine</h2>
+        <ul>
+          <li><span id="t-ev1">Familienessen</span> <strong>Sonntag, 18:00</strong></li>
+          <li><span id="t-ev2">Ausflug</span> <strong>Nächstes WE</strong></li>
+          <li><span id="t-ev3">Geburtstag</span> <strong>14. Mai</strong></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 id="t-card3">📌 Pinnwand</h2>
+        <ul>
+          <li id="t-note1">🛒 Einkaufsliste aktualisieren</li>
+          <li id="t-note2">🌿 Blumen gießen nicht vergessen</li>
+          <li id="t-note3">📸 Urlaubsfotos hochladen</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 id="t-card4">👨‍👩‍👧‍👦 Familie & Infos</h2>
+        <ul>
+          <li><span>Toni</span> <strong>Webmaster</strong></li>
+          <li><span id="t-loc">Wohnort</span> <strong>Meckesheim</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const translations = {
+      de: {
+        header: "Familie Schenkel",
+        sub: "Unser persönliches Familien-Dashboard in Meckesheim",
+        settings: "⚙️ Design ändern",
+        card1: "🕒 Aktuelle Uhrzeit",
+        card2: "📅 Nächste Termine",
+        ev1: "Familienessen",
+        ev2: "Ausflug",
+        ev3: "Geburtstag",
+        card3: "📌 Pinnwand",
+        note1: "🛒 Einkaufsliste aktualisieren",
+        note2: "🌿 Blumen gießen nicht vergessen",
+        note3: "📸 Urlaubsfotos hochladen",
+        card4: "👨‍👩‍👧‍👦 Familie & Infos",
+        loc: "Wohnort"
+      },
+      en: {
+        header: "Schenkel Family",
+        sub: "Our personal family dashboard in Meckesheim",
+        settings: "⚙️ Change Style",
+        card1: "🕒 Current Time",
+        card2: "📅 Upcoming Events",
+        ev1: "Family Dinner",
+        ev2: "Weekend Trip",
+        ev3: "Birthday",
+        card3: "📌 Pinboard",
+        note1: "🛒 Update grocery list",
+        note2: "🌿 Water the plants",
+        note3: "📸 Upload holiday photos",
+        card4: "👨‍👩‍👧‍👦 Family & Info",
+        loc: "Location"
+      }
+    };
+
+    let config = {
+      lang: localStorage.getItem('fam_lang') || 'de',
+      theme: localStorage.getItem('fam_theme') || 'light',
+      font: localStorage.getItem('fam_font') || 'sans'
+    };
+
+    function applyConfig() {
+      document.documentElement.setAttribute('data-theme', config.theme);
+      document.documentElement.setAttribute('data-font', config.font);
+      document.documentElement.lang = config.lang;
+
+      const t = translations[config.lang];
+      document.getElementById('t-header').textContent = t.header;
+      document.getElementById('t-sub').textContent = t.sub;
+      document.getElementById('openSettings').textContent = t.settings;
+      document.getElementById('t-card1').textContent = t.card1;
+      document.getElementById('t-card2').textContent = t.card2;
+      document.getElementById('t-ev1').textContent = t.ev1;
+      document.getElementById('t-ev2').textContent = t.ev2;
+      document.getElementById('t-ev3').textContent = t.ev3;
+      document.getElementById('t-card3').textContent = t.card3;
+      document.getElementById('t-note1').textContent = t.note1;
+      document.getElementById('t-note2').textContent = t.note2;
+      document.getElementById('t-note3').textContent = t.note3;
+      document.getElementById('t-card4').textContent = t.card4;
+      document.getElementById('t-loc').textContent = t.loc;
+    }
+
+    function setupChoiceGroup(groupId, key) {
+      const buttons = document.querySelectorAll(`#${groupId} .choice-btn`);
+      buttons.forEach(btn => {
+        if (btn.dataset.val === config[key]) btn.classList.add('selected');
+        else btn.classList.remove('selected');
+
+        btn.addEventListener('click', () => {
+          buttons.forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          config[key] = btn.dataset.val;
+          applyConfig();
+        });
+      });
+    }
+
+    setupChoiceGroup('langChoices', 'lang');
+    setupChoiceGroup('themeChoices', 'theme');
+    setupChoiceGroup('fontChoices', 'font');
+    applyConfig();
+
+    const modal = document.getElementById('welcomeModal');
+    if (!localStorage.getItem('fam_setup_done')) {
+      modal.classList.add('active');
+    }
+
+    document.getElementById('saveSetupBtn').addEventListener('click', () => {
+      localStorage.setItem('fam_lang', config.lang);
+      localStorage.setItem('fam_theme', config.theme);
+      localStorage.setItem('fam_font', config.font);
+      localStorage.setItem('fam_setup_done', 'true');
+      modal.classList.remove('active');
+    });
+
+    document.getElementById('openSettings').addEventListener('click', () => {
+      modal.classList.add('active');
+    });
+
+    function updateClock() {
+      const now = new Date();
+      const locale = config.lang === 'de' ? 'de-DE' : 'en-GB';
+      document.getElementById('liveClock').textContent = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('liveDate').textContent = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+</body>
+</html>
